@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}X-ray Analysis — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h1>Upload a dental X-ray</h1>
+  <p class="lede">PALL-VLM will give a preliminary, non-diagnostic read and the
+  triage layer will decide next steps. This never replaces a dentist's review.</p>
+
+  <form id="xray-form" class="xray-form" enctype="multipart/form-data">
+    <label class="dropzone" id="dropzone">
+      <input type="file" id="xray-file" name="xray_image" accept=".png,.jpg,.jpeg,.webp" hidden>
+      <span id="dropzone-label">Click to choose an image, or drag one here</span>
+      <img id="xray-preview" style="display:none;" alt="X-ray preview">
+    </label>
+    <textarea id="xray-message" placeholder="Optional: describe any symptoms alongside this X-ray..." rows="3"></textarea>
+    <button type="submit" class="btn btn-primary">Analyze X-ray</button>
+  </form>
+
+  <div id="xray-result" class="xray-result" style="display:none;"></div>
+  <div id="slots-panel" class="slots-panel" style="display:none;"></div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/xray.js') }}"></script>
+{% endblock %}

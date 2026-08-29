@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Appointment Confirmed — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-section confirmation-page">
+  <div class="confirmation-card">
+    <div class="confirmation-icon">✅</div>
+    <h1>Appointment confirmed</h1>
+    <p class="lede">See you soon, {{ appt['patient_name'] }}!</p>
+
+    <div class="confirmation-details">
+      <div><strong>Dentist</strong><span>{{ appt['dentist_name'] }} ({{ appt['specialty'] }})</span></div>
+      <div><strong>Date &amp; time</strong><span>{{ appt['start_time'] }}</span></div>
+      <div><strong>Reason</strong><span>{{ appt['reason'] or '—' }}</span></div>
+      {% if appt['triage_level'] %}
+      <div><strong>Triage level</strong><span class="triage-badge triage-{{ appt['triage_level'] }}">{{ appt['triage_level'] }}</span></div>
+      {% endif %}
+      <div><strong>Contact</strong><span>{{ appt['phone'] }}{% if appt['email'] %} · {{ appt['email'] }}{% endif %}</span></div>
+      <div><strong>Confirmation #</strong><span>APT-{{ '%04d' % appt['id'] }}</span></div>
+    </div>
+
+    <a class="btn btn-secondary" href="{{ url_for('main.home') }}">Back to home</a>
+  </div>
+</section>
+{% endblock %}

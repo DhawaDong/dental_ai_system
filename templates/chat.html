@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block title %}Chat — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-section chat-page">
+  <h1>Talk to the Dental AI</h1>
+  <p class="lede">Type or use the microphone. The assistant will decide whether
+  this needs a dentist, more detail, or general guidance.</p>
+
+  <div class="chat-window" id="chat-window">
+    {% for m in history %}
+      <div class="chat-bubble {{ 'from-patient' if m['role'] == 'patient' else 'from-agent' }}">
+        {% if m['input_type'] %}<span class="bubble-tag">{{ m['input_type'] }}</span>{% endif %}
+        <p>{{ m['content'] }}</p>
+        {% if m['triage_level'] %}<span class="triage-badge triage-{{ m['triage_level'] }}">{{ m['triage_level'] }}</span>{% endif %}
+      </div>
+    {% else %}
+      <div class="chat-bubble from-agent">
+        <p>Hi, I'm your dental assistant. Tell me what's going on — for example
+        "I've had a throbbing toothache on my lower left for two days."</p>
+      </div>
+    {% endfor %}
+  </div>
+
+  <div id="slots-panel" class="slots-panel" style="display:none;"></div>
+
+  <form id="chat-form" class="chat-input-row">
+    <button type="button" id="mic-btn" class="mic-btn" title="Speak">🎤</button>
+    <input type="text" id="chat-input" placeholder="Describe your symptoms..." autocomplete="off" required>
+    <button type="submit" class="btn btn-primary">Send</button>
+  </form>
+  <p id="mic-status" class="mic-status"></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/chat.js') }}"></script>
+{% endblock %}

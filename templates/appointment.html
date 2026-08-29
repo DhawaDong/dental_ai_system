@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Book Appointment — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h1>Book your appointment</h1>
+  <p class="lede">
+    Showing the nearest available slots
+    {% if triage_level %}for triage level <span class="triage-badge triage-{{ triage_level }}">{{ triage_level }}</span>{% endif %}.
+  </p>
+
+  <form id="appointment-form" class="appointment-form">
+    <input type="hidden" id="triage-level" value="{{ triage_level }}">
+    <input type="hidden" id="reason-field" value="{{ reason }}">
+
+    <div class="slot-grid" id="slot-grid">
+      {% for s in slots %}
+      <label class="slot-card">
+        <input type="radio" name="slot_id" value="{{ s['slot_id'] }}" required>
+        <div class="slot-time">{{ s['start_time'] }}</div>
+        <div class="slot-dentist">{{ s['dentist_name'] }}</div>
+        <div class="slot-specialty">{{ s['specialty'] }}</div>
+      </label>
+      {% else %}
+      <p>No slots available in the next window — please check back soon.</p>
+      {% endfor %}
+    </div>
+
+    <div class="form-grid">
+      <div class="form-field">
+        <label for="patient-name">Full name</label>
+        <input type="text" id="patient-name" required>
+      </div>
+      <div class="form-field">
+        <label for="patient-phone">Phone</label>
+        <input type="tel" id="patient-phone" required>
+      </div>
+      <div class="form-field">
+        <label for="patient-email">Email (optional)</label>
+        <input type="email" id="patient-email">
+      </div>
+      <div class="form-field form-field-wide">
+        <label for="patient-reason">Reason for visit</label>
+        <textarea id="patient-reason" rows="2">{{ reason }}</textarea>
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Confirm appointment</button>
+  </form>
+  <p id="booking-status" class="mic-status"></p>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/appointment.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}About — {{ app_name }}{% endblock %}
+{% block content %}
+<section class="page-section">
+  <h1>How {{ app_name }} works</h1>
+  <p class="lede">
+    The system mirrors an agentic pipeline: patient input is normalized,
+    handed to a LangGraph-style orchestrator, reasoned about by the Dental AI
+    agents, safety-checked, and — when needed — routed into a real
+    appointment booking.
+  </p>
+
+  <div class="arch-diagram">
+    <div class="arch-row arch-inputs">
+      <div class="arch-box">🎤 Voice<br><small>→ Speech-to-Text</small></div>
+      <div class="arch-box">📝 Text</div>
+      <div class="arch-box">🩻 X-ray<br><small>→ PALL-VLM</small></div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row"><div class="arch-box wide highlight">LangGraph Orchestrator</div></div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row"><div class="arch-box wide">Dental AI (PALL-Text / PALL-VLM)</div></div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row"><div class="arch-box wide">Safety / Triage</div></div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row arch-triage">
+      <div class="arch-box">Education / Guidance</div>
+      <div class="arch-box">Ask clarifying questions</div>
+      <div class="arch-box highlight">Dentist needed</div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row"><div class="arch-box wide">Appointment Agent</div></div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row arch-triage">
+      <div class="arch-box">Patient slots</div>
+      <div class="arch-box">Dentist slots</div>
+      <div class="arch-box">Clinic DB</div>
+    </div>
+    <div class="arch-arrow">↓</div>
+    <div class="arch-row"><div class="arch-box wide">Nearest suitable slot → Patient confirms → Appointment</div></div>
+  </div>
+
+  <h2>Component notes</h2>
+  <ul class="notes-list">
+    <li><strong>Speech-to-Text</strong> — captured client-side with the
+      browser's Web Speech API on the Chat page, then handled identically
+      to typed text from that point on.</li>
+    <li><strong>PALL-Text / PALL-VLM</strong> — call Groq when
+      <code>GROQ_API_KEY</code> is configured; otherwise a deterministic
+      rule-based responder keeps the whole app runnable offline.</li>
+    <li><strong>Safety / Triage</strong> — a dedicated, auditable rule engine
+      (not left to the language model) decides the routing: emergency,
+      dentist needed, ask a follow-up question, or general education.</li>
+    <li><strong>Appointment Agent</strong> — queries the SQLite clinic
+      database for the nearest open slot across dentists, matched to the
+      patient's urgency.</li>
+  </ul>
+</section>
+{% endblock %}

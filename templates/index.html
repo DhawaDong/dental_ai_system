@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}{{ app_name }} — Agentic Dental Triage{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-text">
+    <span class="eyebrow">Agentic AI · Dental Triage</span>
+    <h1>Talk, type, or upload an X-ray — we'll route you to the right care.</h1>
+    <p>
+      {{ app_name }} listens to your symptoms by voice or text, reads dental
+      X-rays with PALL-VLM, safety-checks everything through a triage layer,
+      and books you straight into the nearest suitable dentist slot when needed.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ url_for('chat.chat_page') }}">Start a chat</a>
+      <a class="btn btn-secondary" href="{{ url_for('xray.xray_page') }}">Upload an X-ray</a>
+    </div>
+  </div>
+  <div class="hero-card">
+    <div class="hero-card-row"><span>🎤</span> Voice → Speech-to-Text</div>
+    <div class="hero-card-row"><span>📝</span> Text → PALL-Text</div>
+    <div class="hero-card-row"><span>🩻</span> X-ray → PALL-VLM</div>
+    <div class="hero-arrow">↓</div>
+    <div class="hero-card-row highlight">LangGraph Orchestrator</div>
+    <div class="hero-arrow">↓</div>
+    <div class="hero-card-row">Safety / Triage</div>
+    <div class="hero-arrow">↓</div>
+    <div class="hero-card-row-group">
+      <span>Education</span><span>Ask questions</span><span class="highlight">Book Dentist</span>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="feature-card">
+    <h3>🎤 Voice &amp; Text intake</h3>
+    <p>Describe symptoms naturally by speaking or typing — PALL-Text turns it
+    into a safe, patient-friendly response and a triage signal.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🩻 X-ray understanding</h3>
+    <p>Upload a radiograph and PALL-VLM gives a preliminary, non-diagnostic
+    read to help decide how urgently you should be seen.</p>
+  </div>
+  <div class="feature-card">
+    <h3>🛡️ Safety-first triage</h3>
+    <p>A dedicated triage layer — not the language model alone — decides
+    whether this is self-care, a question to clarify, or urgent enough to book.</p>
+  </div>
+  <div class="feature-card">
+    <h3>📅 Instant appointment matching</h3>
+    <p>The Appointment Agent cross-checks dentist availability against your
+    urgency and proposes the nearest suitable slot for you to confirm.</p>
+  </div>
+</section>
+{% endblock %}
