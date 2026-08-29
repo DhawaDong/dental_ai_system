@@ -27,7 +27,7 @@ class Config:
     # names.
     GROQ_API_KEY = os.environ.get("GROQ_API_KEY")
     GROQ_TEXT_MODEL = os.environ.get("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
-    GROQ_VISION_MODEL = os.environ.get("GROQ_VISION_MODEL", "qwen/qwen3.6-27b")
+    GROQ_VISION_MODEL = os.environ.get("GROQ_VISION_MODEL", "Qwen/Qwen3.8-27B") #"qwen/qwen3.6-27b")
 
     # Clinic working hours used by the Appointment Agent
     CLINIC_OPEN_HOUR = 9
