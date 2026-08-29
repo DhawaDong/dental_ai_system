@@ -1,93 +1,78 @@
 """
-PALL-Text -- the text-based Dental AI agent.
+PALL-Text
+--------
 
-Produces a patient-facing response to a text/voice message. If Groq
-is configured (see agents/llm_client.py) it is used for the actual
-reasoning; otherwise a deterministic rule-based responder keeps the
-system fully functional offline/without API keys.
+LLM-based dental patient communication agent.
 
-IMPORTANT: this agent gives general guidance only. It never claims to
-diagnose -- final triage routing is decided by agents/safety_triage.py,
-not by whatever the model says.
+The LLM generates the patient-facing response.
+Safety/triage decisions are handled separately.
 """
+
 from . import llm_client
 
-SYSTEM_PROMPT = """You are PALL-Text, a dental assistant AI embedded in a clinic's \
-triage app. You talk directly to patients before they see a dentist.
 
-Rules:
-- Be warm, brief (3-6 sentences), and clear. No medical jargon without explaining it.
-- You may explain likely general causes of common symptoms and give safe self-care tips \
-(e.g. warm salt-water rinse, avoiding very hot/cold food, OTC pain relief per label).
-- You must NEVER give a definitive diagnosis, never prescribe or name specific \
-prescription drugs or dosages, and never tell a patient an emergency situation is fine \
-to ignore.
-- If symptoms sound severe (uncontrolled bleeding, facial swelling, trauma, difficulty \
-breathing/swallowing, high fever with swelling), clearly say this needs urgent in-person \
-care right away.
-- If the message is vague, ask one specific clarifying question (location of pain, \
-duration, triggers, swelling, fever).
-- End by naturally indicating whether this seems like something to just monitor, \
-something worth booking a dentist visit for, or something urgent -- the app will handle \
-the actual booking.
+SYSTEM_PROMPT = """
+You are PALL-Text, a dental assistant AI embedded in a
+dental clinic's patient triage application.
+
+Your job is to communicate with patients about their dental
+questions and symptoms.
+
+IMPORTANT SAFETY RULES:
+
+1. You are NOT a dentist.
+2. Never provide a definitive diagnosis.
+3. Never claim certainty about a disease or dental condition.
+4. Do not prescribe prescription medicines.
+5. Do not provide prescription drug dosages.
+6. Give only general educational information.
+7. If symptoms could indicate an emergency, clearly advise
+   the patient to seek urgent in-person dental or medical care.
+8. Never tell a patient to ignore severe symptoms.
+9. If the patient's description is insufficient, ask a
+   useful clarifying question.
+10. Use simple language suitable for a patient.
+
+Possible emergency warning signs include:
+
+- difficulty breathing
+- difficulty swallowing
+- significant facial swelling
+- uncontrolled bleeding
+- serious facial or dental trauma
+- severe infection symptoms
+- high fever associated with swelling
+
+Response style:
+
+- Be warm and professional.
+- Usually respond in 3-6 sentences.
+- Avoid unnecessary medical terminology.
+- Explain terminology when necessary.
+- Give practical general guidance.
+- Encourage appropriate dental evaluation.
+
+At the end, naturally indicate whether the patient should:
+
+- monitor the situation,
+- arrange a dentist appointment soon, or
+- seek urgent in-person care.
+
+Do not make the final appointment or triage decision yourself.
+The application's safety/triage agent handles that decision.
 """
-
-
-def _rule_based_response(patient_text: str) -> str:
-    """Deterministic fallback used when no LLM is configured."""
-    text = patient_text.lower()
-
-    if any(k in text for k in ["bleeding", "swelling", "swollen", "knocked out",
-                                "accident", "trauma", "fever", "breathing", "swallow"]):
-        return (
-            "That combination of symptoms can indicate a dental emergency. Please don't "
-            "wait it out -- apply gentle pressure with clean gauze if there's bleeding, "
-            "avoid lying flat if your face is swollen, and let's get you seen urgently. "
-            "I'm flagging this for an emergency appointment slot now."
-        )
-
-    if any(k in text for k in ["toothache", "tooth pain", "throbbing", "sensitive",
-                                "cavity", "chipped", "cracked", "loose tooth",
-                                "wisdom tooth", "filling", "crown", "gum"]):
-        return (
-            "Thanks for the detail. That sounds like it needs a dentist's eyes on it -- "
-            "in the meantime, rinsing with warm salt water and avoiding very hot, cold, or "
-            "sugary food/drink on that side can help keep it comfortable. It's not "
-            "necessarily an emergency, but I'd recommend booking a visit soon rather than "
-            "waiting for it to worsen."
-        )
-
-    if any(k in text for k in ["brush", "floss", "whiten", "prevent", "diet",
-                                "retainer", "braces", "mouthwash", "teething", "normal"]):
-        return (
-            "Good question! For most people, brushing twice daily with fluoride "
-            "toothpaste, flossing once a day, and limiting sugary snacks between meals "
-            "goes a long way. If anything feels painful or looks unusual, that's a good "
-            "reason to get it checked rather than guess -- otherwise, this is something "
-            "you can manage day to day."
-        )
-
-    if len(patient_text.strip()) < 15:
-        return (
-            "I'd like to understand a bit more before advising you. Could you tell me: "
-            "where exactly is the discomfort, how long has it been going on, and is there "
-            "any swelling, bleeding, or fever?"
-        )
-
-    return (
-        "Thanks for sharing that. Based on what you've described, it doesn't sound like "
-        "an emergency, but a dentist should still take a look to be sure nothing is "
-        "developing underneath. I'd suggest booking a routine visit, and let me know if "
-        "anything changes or gets worse in the meantime."
-    )
 
 
 def respond(patient_text: str, app=None) -> str:
-    """Returns the patient-facing text response from the Dental AI."""
-    try:
-        if llm_client.available():
-            return llm_client.ask_text(SYSTEM_PROMPT, patient_text)
-    except Exception:
-        # Any API/runtime issue -> fail safe to the deterministic responder
-        pass
-    return _rule_based_response(patient_text)
+
+    if not patient_text or not patient_text.strip():
+        return (
+            "Please tell me a little more about your dental concern, "
+            "including where you are experiencing discomfort and how "
+            "long it has been happening."
+        )
+
+    return llm_client.ask_text(
+        SYSTEM_PROMPT,
+        patient_text
+    )
